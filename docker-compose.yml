@@ -1,0 +1,122 @@
+version: "3.9"
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: ecommerce_rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+
+  mongo:
+    image: mongo:6
+    container_name: ecommerce_mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  redis:
+    image: redis:7-alpine
+    container_name: ecommerce_redis
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+
+  payments-service:
+    build: ./payments-service
+    command: node server.js
+    working_dir: /app
+    environment:
+      - PORT=4002
+      - MONGODB_URI=mongodb://mongo:27017/payments_service
+      - RABBITMQ_URL=amqp://rabbitmq:5672
+      - EVENTS_EXCHANGE=events
+      - COMMANDS_EXCHANGE=commands
+      - JWT_SECRET=dev_secret_change_me
+      - JWT_ISSUER=mini-project-issuer
+      - JWT_AUDIENCE=mini-project-audience
+    depends_on:
+      - mongo
+      - rabbitmq
+    ports:
+      - "4002:4002"
+
+  shipping-service:
+    build: ./shipping-service
+    command: node server.js
+    working_dir: /app
+    environment:
+      - PORT=4003
+      - MONGODB_URI=mongodb://mongo:27017/shipping_service
+      - RABBITMQ_URL=amqp://rabbitmq:5672
+      - EVENTS_EXCHANGE=events
+      - COMMANDS_EXCHANGE=commands
+      - JWT_SECRET=dev_secret_change_me
+      - JWT_ISSUER=mini-project-issuer
+      - JWT_AUDIENCE=mini-project-audience
+    depends_on:
+      - mongo
+      - rabbitmq
+    ports:
+      - "4003:4003"
+
+  order-service:
+    build: ./order-service
+    command: node server.js
+    working_dir: /app
+    environment:
+      - PORT=4001
+      - MONGODB_URI=mongodb://mongo:27017/order_service
+      - PAYMENTS_SERVICE_URL=http://payments-service:4002
+      - SHIPPING_SERVICE_URL=http://shipping-service:4003
+      - RABBITMQ_URL=amqp://rabbitmq:5672
+      - EVENTS_EXCHANGE=events
+      - COMMANDS_EXCHANGE=commands
+      - JWT_SECRET=dev_secret_change_me
+      - JWT_ISSUER=mini-project-issuer
+      - JWT_AUDIENCE=mini-project-audience
+    depends_on:
+      - mongo
+      - payments-service
+      - shipping-service
+      - rabbitmq
+    ports:
+      - "4001:4001"
+
+  orchestrator-service:
+    build: ./orchestrator-service
+    command: node server.js
+    working_dir: /app
+    environment:
+      - PORT=4010
+      - RABBITMQ_URL=amqp://rabbitmq:5672
+      - EVENTS_EXCHANGE=events
+      - COMMANDS_EXCHANGE=commands
+      - ORDER_SERVICE_URL=http://order-service:4001
+      - JWT_SECRET=dev_secret_change_me
+      - JWT_ISSUER=mini-project-issuer
+      - JWT_AUDIENCE=mini-project-audience
+    depends_on:
+      - rabbitmq
+    ports:
+      - "4010:4010"
+
+  book-catalog-service:
+    build: ./book-catalog-service
+    environment:
+      - JAVA_OPTS=-XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0
+    depends_on:
+      - rabbitmq
+    ports:
+      - "8085:8085"
+
+volumes:
+  mongo_data:
+  redis_data:
+
+

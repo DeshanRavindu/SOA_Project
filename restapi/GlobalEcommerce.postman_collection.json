@@ -1,0 +1,233 @@
+{
+  "info": {
+    "name": "Global E-commerce Microservices",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_postman_id": "8e6b5f7d-0b1e-4c2f-9f30-0d2f9f0dbe11"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      { "key": "token", "type": "string", "value": "{{JWT_TOKEN}}" }
+    ]
+  },
+  "item": [
+    {
+      "name": "OrderService",
+      "item": [
+        {
+          "name": "Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{ORDER_BASE_URL}}/health",
+              "host": ["{{ORDER_BASE_URL}}"],
+              "path": ["health"]
+            }
+          },
+          "auth": { "type": "noauth" },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Service is OrderService', function () { var json = pm.response.json(); pm.expect(json.service).to.eql('OrderService'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Order (sync)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{ORDER_BASE_URL}}/orders", "host": ["{{ORDER_BASE_URL}}"], "path": ["orders"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    { \"productId\": \"p1\", \"name\": \"Product 1\", \"quantity\": 1, \"price\": 25 }\n  ],\n  \"amount\": 25,\n  \"currency\": \"USD\",\n  \"paymentMethod\": \"card_visa\",\n  \"address\": { \"line1\": \"123 Main\", \"city\": \"NYC\", \"postalCode\": \"10001\", \"country\": \"US\" }\n}"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 201', function () { pm.response.to.have.status(201); });",
+                  "var json = pm.response.json();",
+                  "pm.collectionVariables.set('orderId', json._id || json.orderId);",
+                  "pm.test('Has order id', function () { pm.expect(pm.collectionVariables.get('orderId')).to.exist; });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Order (async)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{ORDER_BASE_URL}}/orders/async", "host": ["{{ORDER_BASE_URL}}"], "path": ["orders","async"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    { \"productId\": \"p1\", \"name\": \"Product 1\", \"quantity\": 1, \"price\": 25 }\n  ],\n  \"amount\": 25,\n  \"currency\": \"USD\",\n  \"paymentMethod\": \"card_visa\",\n  \"address\": { \"line1\": \"123 Main\", \"city\": \"NYC\", \"postalCode\": \"10001\", \"country\": \"US\" }\n}"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 202', function () { pm.response.to.have.status(202); });",
+                  "var json = pm.response.json();",
+                  "pm.collectionVariables.set('orderId', json.orderId);",
+                  "pm.test('Has order id', function () { pm.expect(pm.collectionVariables.get('orderId')).to.exist; });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Order by Id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{ORDER_BASE_URL}}/orders/{{orderId}}",
+              "host": ["{{ORDER_BASE_URL}}"],
+              "path": ["orders","{{orderId}}"]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "var json = pm.response.json();",
+                  "pm.test('Has status and paymentStatus', function () { pm.expect(json.status).to.be.a('string'); pm.expect(json.paymentStatus).to.be.a('string'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "PaymentsService",
+      "item": [
+        {
+          "name": "Charge Payment",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{PAYMENTS_BASE_URL}}/payments/charge", "host": ["{{PAYMENTS_BASE_URL}}"], "path": ["payments","charge"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderId\": \"{{orderId}}\",\n  \"amount\": 25,\n  \"currency\": \"USD\",\n  \"method\": \"card_visa\"\n}"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 201', function () { pm.response.to.have.status(201); });",
+                  "var json = pm.response.json();",
+                  "pm.collectionVariables.set('paymentId', json.id);",
+                  "pm.test('Payment succeeded', function () { pm.expect(json.status).to.eql('succeeded'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ShippingService",
+      "item": [
+        {
+          "name": "Create Shipment",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{SHIPPING_BASE_URL}}/shipping/ship", "host": ["{{SHIPPING_BASE_URL}}"], "path": ["shipping","ship"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderId\": \"{{orderId}}\",\n  \"address\": { \"line1\": \"123 Main\", \"city\": \"NYC\", \"postalCode\": \"10001\", \"country\": \"US\" }\n}"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 201', function () { pm.response.to.have.status(201); });",
+                  "var json = pm.response.json();",
+                  "pm.collectionVariables.set('shipmentId', json.id);",
+                  "pm.test('Has tracking number', function () { pm.expect(json.trackingNumber).to.be.a('string'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "OrchestratorService",
+      "item": [
+        {
+          "name": "Place Order (workflow)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{ORCH_BASE_URL}}/workflow/place-order", "host": ["{{ORCH_BASE_URL}}"], "path": ["workflow","place-order"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    { \"productId\": \"p1\", \"name\": \"Product 1\", \"quantity\": 1, \"price\": 25 }\n  ],\n  \"amount\": 25,\n  \"currency\": \"USD\",\n  \"paymentMethod\": \"card_visa\",\n  \"address\": { \"line1\": \"123 Main\", \"city\": \"NYC\", \"postalCode\": \"10001\", \"country\": \"US\" }\n}"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 202', function () { pm.response.to.have.status(202); });",
+                  "var json = pm.response.json();",
+                  "pm.collectionVariables.set('orderId', json.orderId);",
+                  "pm.test('Has order id', function () { pm.expect(pm.collectionVariables.get('orderId')).to.exist; });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    { "key": "ORDER_BASE_URL", "value": "http://localhost:4001" },
+    { "key": "PAYMENTS_BASE_URL", "value": "http://localhost:4002" },
+    { "key": "SHIPPING_BASE_URL", "value": "http://localhost:4003" },
+    { "key": "ORCH_BASE_URL", "value": "http://localhost:4010" },
+    { "key": "orderId", "value": "" },
+    { "key": "paymentId", "value": "" },
+    { "key": "shipmentId", "value": "" }
+  ]
+}
+
+

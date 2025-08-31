@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<con:soapui-project id="02548abb-f87c-4aa4-a9b1-4c41f01dd08a" activeEnvironment="Default" name="Catalog-Dunal-Live" resourceRoot="" soapui-version="5.9.0" xmlns:con="http://eviware.com/soapui/config"><con:settings/><con:interface xsi:type="con:WsdlInterface" id="3d38e485-c5ee-49f2-b500-f00819e12c2c" wsaVersion="NONE" name="BookCatalogServiceSoapBinding" type="wsdl" bindingName="{http://ws.bookcatalog.example.com/}BookCatalogServiceSoapBinding" soapVersion="1_1" anonymous="optional" definition="http://localhost:8085/services/book-catalog?wsdl" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><con:settings/><con:definitionCache type="TEXT" rootPart="http://localhost:8085/services/book-catalog?wsdl"><con:part><con:url>http://localhost:8085/services/book-catalog?wsdl</con:url><con:content><![CDATA[<wsdl:definitions name="BookCatalogService" targetNamespace="http://ws.bookcatalog.example.com/" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:tns="http://ws.bookcatalog.example.com/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:ns1="http://schemas.xmlsoap.org/soap/http">
+  <wsdl:types>
+    <xs:schema elementFormDefault="unqualified" targetNamespace="http://ws.bookcatalog.example.com/" version="1.0" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+      <xs:element name="AddBook" type="tns:AddBook"/>
+      <xs:element name="AddBookResponse" type="tns:AddBookResponse"/>
+      <xs:element name="Book" type="tns:book"/>
+      <xs:element name="GetBook" type="tns:GetBook"/>
+      <xs:element name="GetBookResponse" type="tns:GetBookResponse"/>
+      <xs:element name="ListBooks" type="tns:ListBooks"/>
+      <xs:element name="ListBooksResponse" type="tns:ListBooksResponse"/>
+      <xs:complexType name="ListBooks">
+        <xs:sequence/>
+      </xs:complexType>
+      <xs:complexType name="ListBooksResponse">
+        <xs:sequence>
+          <xs:element maxOccurs="unbounded" minOccurs="0" name="Books" type="tns:book"/>
+        </xs:sequence>
+      </xs:complexType>
+      <xs:complexType name="book">
+        <xs:sequence>
+          <xs:element minOccurs="0" name="id" type="xs:string"/>
+          <xs:element minOccurs="0" name="title" type="xs:string"/>
+          <xs:element minOccurs="0" name="author" type="xs:string"/>
+          <xs:element name="price" type="xs:double"/>
+        </xs:sequence>
+      </xs:complexType>
+      <xs:complexType name="GetBook">
+        <xs:sequence>
+          <xs:element minOccurs="0" name="id" type="xs:string"/>
+        </xs:sequence>
+      </xs:complexType>
+      <xs:complexType name="GetBookResponse">
+        <xs:sequence>
+          <xs:element minOccurs="0" name="Book" type="tns:book"/>
+        </xs:sequence>
+      </xs:complexType>
+      <xs:complexType name="AddBook">
+        <xs:sequence>
+          <xs:element minOccurs="0" name="book" type="tns:book"/>
+        </xs:sequence>
+      </xs:complexType>
+      <xs:complexType name="AddBookResponse">
+        <xs:sequence>
+          <xs:element minOccurs="0" name="Book" type="tns:book"/>
+        </xs:sequence>
+      </xs:complexType>
+    </xs:schema>
+  </wsdl:types>
+  <wsdl:message name="ListBooks">
+    <wsdl:part element="tns:ListBooks" name="parameters"></wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="AddBookResponse">
+    <wsdl:part element="tns:AddBookResponse" name="parameters"></wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="GetBook">
+    <wsdl:part element="tns:GetBook" name="parameters"></wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="ListBooksResponse">
+    <wsdl:part element="tns:ListBooksResponse" name="parameters"></wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="GetBookResponse">
+    <wsdl:part element="tns:GetBookResponse" name="parameters"></wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="AddBook">
+    <wsdl:part element="tns:AddBook" name="parameters"></wsdl:part>
+  </wsdl:message>
+  <wsdl:portType name="BookCatalogPortType">
+    <wsdl:operation name="ListBooks">
+      <wsdl:input message="tns:ListBooks" name="ListBooks"></wsdl:input>
+      <wsdl:output message="tns:ListBooksResponse" name="ListBooksResponse"></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetBook">
+      <wsdl:input message="tns:GetBook" name="GetBook"></wsdl:input>
+      <wsdl:output message="tns:GetBookResponse" name="GetBookResponse"></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="AddBook">
+      <wsdl:input message="tns:AddBook" name="AddBook"></wsdl:input>
+      <wsdl:output message="tns:AddBookResponse" name="AddBookResponse"></wsdl:output>
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="BookCatalogServiceSoapBinding" type="tns:BookCatalogPortType">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="ListBooks">
+      <soap:operation soapAction="" style="document"/>
+      <wsdl:input name="ListBooks">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="ListBooksResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetBook">
+      <soap:operation soapAction="" style="document"/>
+      <wsdl:input name="GetBook">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="GetBookResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="AddBook">
+      <soap:operation soapAction="" style="document"/>
+      <wsdl:input name="AddBook">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="AddBookResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="BookCatalogService">
+    <wsdl:port binding="tns:BookCatalogServiceSoapBinding" name="BookCatalogPort">
+      <soap:address location="http://localhost:8085/services/book-catalog"/>
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>]]></con:content><con:type>http://schemas.xmlsoap.org/wsdl/</con:type></con:part></con:definitionCache><con:endpoints><con:endpoint>http://localhost:8085/services/book-catalog</con:endpoint></con:endpoints><con:operation id="8ca2180b-78fb-4285-b3b2-0586e46f92c0" isOneWay="false" action="" name="AddBook" bindingOperationName="AddBook" type="Request-Response" outputName="AddBookResponse" inputName="AddBook" receivesAttachments="false" sendsAttachments="false" anonymous="optional"><con:settings/><con:call id="28235a85-fc83-4239-bd7e-7ed33d2af77b" name="Request 1"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>http://localhost:8085/services/book-catalog</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:ws="http://ws.bookcatalog.example.com/">\r
+   <soapenv:Header/>\r
+   <soapenv:Body>\r
+      <ws:AddBook>\r
+         <!--Optional:-->\r
+         <book>\r
+            <!--Optional:-->\r
+            <id>1</id>\r
+            <!--Optional:-->\r
+            <title>Title 01</title>\r
+            <!--Optional:-->\r
+            <author>Auth -1</author>\r
+            <price>100</price>\r
+         </book>\r
+      </ws:AddBook>\r
+   </soapenv:Body>\r
+</soapenv:Envelope>]]></con:request><con:credentials><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="http://ws.bookcatalog.example.com/BookCatalogPortType/AddBook"/><con:wsrmConfig version="1.2"/></con:call></con:operation><con:operation id="17925c57-d46a-4a86-99fd-e88eccc753df" isOneWay="false" action="" name="GetBook" bindingOperationName="GetBook" type="Request-Response" outputName="GetBookResponse" inputName="GetBook" receivesAttachments="false" sendsAttachments="false" anonymous="optional"><con:settings/><con:call id="7a2d7e50-a23f-49bb-982c-368d4fbaf9e7" name="Request 1"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>http://localhost:8085/services/book-catalog</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:ws="http://ws.bookcatalog.example.com/">\r
+   <soapenv:Header/>\r
+   <soapenv:Body>\r
+      <ws:GetBook>\r
+         <!--Optional:-->\r
+         <id>1</id>\r
+      </ws:GetBook>\r
+   </soapenv:Body>\r
+</soapenv:Envelope>]]></con:request><con:credentials><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="http://ws.bookcatalog.example.com/BookCatalogPortType/GetBook"/><con:wsrmConfig version="1.2"/></con:call></con:operation><con:operation id="a8721669-cf85-4412-8294-c0ed75ad09e6" isOneWay="false" action="" name="ListBooks" bindingOperationName="ListBooks" type="Request-Response" outputName="ListBooksResponse" inputName="ListBooks" receivesAttachments="false" sendsAttachments="false" anonymous="optional"><con:settings/><con:call id="40d2cbd7-f322-4588-94c3-7bbe49530535" name="Request 1"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>http://localhost:8085/services/book-catalog</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:ws="http://ws.bookcatalog.example.com/">\r
+   <soapenv:Header/>\r
+   <soapenv:Body>\r
+      <ws:ListBooks/>\r
+   </soapenv:Body>\r
+</soapenv:Envelope>]]></con:request><con:credentials><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="http://ws.bookcatalog.example.com/BookCatalogPortType/ListBooks"/><con:wsrmConfig version="1.2"/></con:call></con:operation></con:interface><con:properties/><con:wssContainer/><con:oAuth2ProfileContainer/><con:oAuth1ProfileContainer/></con:soapui-project>
